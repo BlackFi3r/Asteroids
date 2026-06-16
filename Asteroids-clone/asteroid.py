@@ -9,6 +9,15 @@ import random
 class Asteroid(CircleShape):
     def __init__(self, x: float, y: float, radius: float) -> None:
         super().__init__(x, y, radius)
+        # Inside Asteroid.__init__
+        self.points = []
+        segments = 8 # More segments = smoother, fewer = more jagged
+        for i in range(segments):
+            angle = (i / segments) * 360
+            # Randomize the distance between 70% and 100% of the radius
+            random_radius = self.radius * random.uniform(0.7, 1.0)
+            point = pygame.Vector2(0, random_radius).rotate(angle)
+            self.points.append(point)
 
     def split(self):
         self.kill()
@@ -25,12 +34,20 @@ class Asteroid(CircleShape):
         asteroid_b.velocity = vector_b * 1.2
 
     def draw(self, screen):
-        pygame.draw.circle(screen, "white", self.position, self.radius, LINE_WIDTH)
+        # Draw the asteroid as a polygon using its points
+        actual_points = [self.position + p for p in self.points]
+        pygame.draw.polygon(screen, "white", actual_points, LINE_WIDTH)
+
+
 
     def update(self, dt: float) -> None:
         # Update the asteroid's position based on its velocity
         self.position += self.velocity * dt
         super().update(dt)
+
+    def get_polygon(self):
+        # Return the actual points of the asteroid for collision detection
+        return [self.position + p for p in self.points]
 
 
 
@@ -51,4 +68,6 @@ class Particle(CircleShape):
         if self.lifetime <= 0:
             self.kill()
         super().update(dt)
+
+    
     
