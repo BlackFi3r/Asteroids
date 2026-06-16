@@ -30,6 +30,7 @@ class Asteroid(CircleShape):
     def update(self, dt: float) -> None:
         # Update the asteroid's position based on its velocity
         self.position += self.velocity * dt
+        super().update(dt)
 
 
 
@@ -46,6 +47,8 @@ class Particle(CircleShape):
     def update(self, dt: float) -> None:
         self.position += self.velocity * dt
         self.lifetime -= dt
+        self.velocity *= 0.99
         if self.lifetime <= 0:
             self.kill()
+        super().update(dt)
     

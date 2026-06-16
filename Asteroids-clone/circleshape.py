@@ -1,5 +1,6 @@
 import pygame
 from constants import LINE_WIDTH
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 
 # Base class for game objects
 class CircleShape(pygame.sprite.Sprite):
@@ -21,5 +22,19 @@ class CircleShape(pygame.sprite.Sprite):
         
 
     def update(self, dt: float) -> None:
-        # must override
-        pass
+        if self.position.x < -self.radius:
+            self.position.x = SCREEN_WIDTH + self.radius
+        elif self.position.x > SCREEN_WIDTH + self.radius:
+            self.position.x = -self.radius
+
+        if self.position.y < -self.radius:
+            self.position.y = SCREEN_HEIGHT + self.radius
+        elif self.position.y > SCREEN_HEIGHT + self.radius:
+            self.position.y = -self.radius
+        
+
+    def collides_with(self, other) -> bool:
+        self.position.distance_to(other.position)
+        sum = self.radius + other.radius
+        return self.position.distance_to(other.position) <= sum
+
