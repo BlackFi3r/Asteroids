@@ -1,6 +1,9 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import argparse
+
+
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -14,17 +17,36 @@ client = OpenAI(
 
 
 
-completion = client.chat.completions.create(
+
+
+parser = argparse.ArgumentParser(
+                   prog='ProgramierBot',
+                    description='He looks at your programming at looks if it works or not. If it does not work he will give you a hint on how to fix it.',
+                    epilog='Made by Boot.dev/BlackFi3r')
+
+parser.add_argument("user_prompt", type=str, help="User prompt")           # positional argument
+parser.add_argument('--count')      # option that takes a value
+parser.add_argument('--verbose',
+                    action='store_true', help="Enable verbose output")  # on/off flag
+
+args = parser.parse_args()
+
+
+messages = [
+  {"role": "user", "content": args.user_prompt}
+]
+
+response = client.chat.completions.create(
   model="openrouter/free",
-  messages=[
-    {
-        "role": "user",
-        "content": "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.",
-    }
-  ]
+  messages=messages,
 )
 
-print(completion.choices[0].message.content)
+if args.verbose:
+  print(f"User prompt: {args.user_prompt}")
+  print(f"Prompt tokens: {response.usage.prompt_tokens}")
+  print(f"Response tokens: {response.usage.total_tokens}")
+else:
+  print(response.choices[0].message.content)
 
 
 
